@@ -3,460 +3,696 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pintura no chão</title>
-<meta name="claude:search" content="Editor de fotos que pinta uma frase no chão da sua foto, como pichação de spray ou giz no asfalto, com escorridos, coroa e risco embaixo. Você envia a foto, escreve o texto, arrasta os quatro cantos para acertar a perspectiva do chão e baixa a imagem pronta. Parece um app de efeito de texto em perspectiva para fotos de carro e rolê à noite.">
+<title>Estúdio de frases</title>
+<meta name="claude:search" content="Editor de fotos para colocar frases motivacionais em cima da sua foto, no estilo dos posts de carro, rolê e motivação. Tem modelos prontos: pichação no chão com escorrido, letreiro neon 3D deitado no chão, texto em onda, texto com contorno atrás da pessoa, foto preto e branco, bloco justificado, estampa e legenda de reels. Você envia a foto, escolhe o modelo, escreve a frase, ajusta posição e perspectiva e baixa a imagem.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Sedgwick+Ave+Display&family=Rock+Salt&family=Knewave&family=Caveat+Brush&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Knewave&family=Montserrat:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Nunito:wght@800;900&family=Oswald:wght@500;600;700&family=Permanent+Marker&family=Rock+Salt&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0e0f10;--panel:#17191b;--line:#2a2d31;--ink:#f2f2ef;--mute:#9ea3a8;--acc:#ffd21f}
+:root{color-scheme:dark;--bg:#0a0a0b;--panel:#141517;--card:#1c1e21;--line:#272a2e;--ink:#f3f2ee;--mute:#979ca3;--acc:#d4ff3a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 16px 6px;max-width:1240px;margin:auto}
-h1{font:400 34px/1.05 "Permanent Marker",cursive;margin:0}
-header p{margin:0;color:var(--mute);font-size:14px}
-main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;margin:auto;padding:8px 16px 40px}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}aside{position:sticky;top:12px}}
-.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#cv{display:block;width:100%;height:auto}
-#ov{position:absolute;inset:0;pointer-events:none}
-#ov svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.h{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,210,31,.25);border:2px solid var(--acc);pointer-events:auto;touch-action:none;cursor:grab}
-.h::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--acc)}
-.h.mv{width:40px;height:40px;margin:-20px 0 0 -20px;background:rgba(0,0,0,.45)}
-.h.mv::after{inset:0;background:none;border-radius:0;font:700 18px/36px system-ui;content:"✥";color:var(--acc);text-align:center}
-.hidden .h,.hidden svg{display:none}
-.tip{color:var(--mute);font-size:13px;margin:8px 2px 0}
-aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
-label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
-label b{color:var(--ink);font-weight:600}
-input[type=text],select{font:16px system-ui;color:var(--ink);background:#0b0c0d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
-input[type=range]{width:100%;accent-color:var(--acc);height:28px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1 1 0}
-button,.file{font:600 15px system-ui;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#23262a;color:var(--ink);padding:10px 14px;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
-button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.pri{background:var(--acc);color:#111;border-color:var(--acc)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(10,10,11,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font:400 26px/1 "Permanent Marker",cursive;margin:0;white-space:nowrap}
+.logo span{color:var(--acc)}
+.sp{flex:1}
+.btn,.file{font:600 15px system-ui;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;white-space:nowrap}
+.pri{background:var(--acc);color:#0b0b0b;border-color:var(--acc)}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
-.sw{display:flex;gap:8px}
-.sw button{flex:none;width:44px;padding:0;border-radius:50%;border:2px solid var(--line)}
-.sw button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.chk{display:flex;align-items:center;gap:10px;color:var(--ink)}
+:focus-visible,.file:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1280px;margin:auto;padding:14px 16px 40px}
+@media(min-width:960px){.app{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.panel{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}}
+.stage{border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:radial-gradient(80% 60% at 50% 40%,#1b1d21,#0e0f11)}
+.wrap{position:relative;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{display:block;max-width:100%;max-height:74vh;border-radius:8px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+@media(max-width:959px){#cv{max-height:60vh}}
+#ov{position:absolute;inset:0;pointer-events:none}
+#ov.brush{pointer-events:auto;cursor:crosshair}
+#ov svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.h{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:rgba(212,255,58,.22);border:2px solid var(--acc);pointer-events:auto;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;color:var(--acc);font:700 15px/1 system-ui}
+.h.c::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.h.mv,.h.sc{width:42px;height:42px;margin:-21px 0 0 -21px;background:rgba(0,0,0,.55)}
+.off,.hide-g .h,.hide-g svg,#ov.brush .h{display:none}
+.hint{color:var(--mute);font-size:13px;margin:0;text-align:center;line-height:1.4}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px}
+.tabs{display:flex;gap:4px;padding:6px;background:#0f1012;position:sticky;top:0;z-index:2;overflow-x:auto;border-radius:20px 20px 0 0;scrollbar-width:none}
+.tabs button{flex:1 0 auto;min-height:42px;border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;border-radius:12px;padding:8px 12px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink)}
+.pane{padding:16px;display:none;gap:16px}
+.pane.on{display:grid}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:600px) and (max-width:959px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{padding:0;border:2px solid transparent;border-radius:16px;overflow:hidden;background:var(--card);cursor:pointer;text-align:left}
+.tile[aria-pressed=true]{border-color:var(--acc)}
+.prev{aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;overflow:hidden;text-align:center;line-height:.95;color:#fff;white-space:nowrap}
+.prev i{font-style:normal;display:inline-block}
+.tile b{display:block;padding:8px 10px 10px;font-size:13px;font-weight:600}
+label,.lab{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.lab>b,label>b{color:var(--ink);font-weight:600}
+.sl span{display:flex;justify-content:space-between}
+.sl output{color:var(--ink);font-variant-numeric:tabular-nums}
+textarea,input[type=text],select{font:16px system-ui;color:var(--ink);background:#0d0e10;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical;min-height:96px;line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px}
+.seg{display:flex;background:#0d0e10;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:38px;border:0;background:none;color:var(--mute);border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;padding:6px 4px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;font-size:11px;font-weight:700;background:#0d0e10}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.sw input[type=color]{width:36px;height:36px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:36px}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:9}
+.box{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:12px}
+.box[hidden]{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.note{font-size:13px;color:var(--mute);margin:0}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:9}
 #modal.on{display:flex}
 #modal img{max-width:100%;max-height:75vh;border-radius:10px}
-#modal p{margin:0;color:var(--ink);text-align:center}
-#msg{min-height:1.2em;font-size:13px;color:var(--acc);margin:0}
+#modal p{margin:0;text-align:center}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--acc);color:#000;font-weight:600;padding:10px 16px;border-radius:12px;display:none;z-index:10}
+#msg.on{display:block}
+@media(max-width:480px){.tabs button{flex:1 1 auto;padding:8px 6px;font-size:13px}}
+@media(max-width:420px){.logo{font-size:21px}.top .btn,.top .file{padding:10px 11px;font-size:14px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Pintura no chão</h1>
-  <p>Sua frase pichada no asfalto da foto, com perspectiva, spray e escorrido.</p>
-</header>
-<main>
-  <section>
-    <div class="stage" id="stage">
+<div class="top">
+  <h1 class="logo">Estúdio de <span>frases</span></h1>
+  <div class="sp"></div>
+  <label class="file">📷 Foto<input id="file" type="file" accept="image/*"></label>
+  <button id="save" class="btn pri" type="button">⬇ Salvar</button>
+</div>
+<div class="app">
+  <section class="stage">
+    <div class="wrap" id="wrap">
       <canvas id="cv" width="1200" height="1500"></canvas>
-      <div id="ov">
-        <svg id="svg"><polygon id="poly" fill="none" stroke="#ffd21f" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg>
+      <div id="ov"><svg id="svg"><polygon id="poly" fill="none" stroke="#d4ff3a" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg></div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+  <aside class="panel">
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-t="modelos" aria-selected="true">Modelos</button>
+      <button role="tab" data-t="texto">Texto</button>
+      <button role="tab" data-t="estilo">Estilo</button>
+      <button role="tab" data-t="efeitos">Efeitos</button>
+      <button role="tab" data-t="frente">Na frente</button>
+    </div>
+    <div class="pane on" id="p-modelos">
+      <div class="tiles" id="tiles"></div>
+      <p class="note">Escolha um modelo, depois troque a frase na aba Texto.</p>
+    </div>
+    <div class="pane" id="p-texto">
+      <label><b>Frase</b><textarea id="text" rows="4" placeholder="Cada linha aqui vira uma linha na foto"></textarea></label>
+      <div class="lab"><b>Alinhamento</b><div class="seg" data-k="align"><button data-v="left">Esquerda</button><button data-v="center">Centro</button><button data-v="right">Direita</button></div></div>
+      <label class="chk"><input type="checkbox" data-k="upper">TUDO MAIÚSCULO</label>
+      <label class="chk"><input type="checkbox" data-k="fit">Linhas do mesmo tamanho (bloco)</label>
+      <label><b>Assinatura</b><input id="signature" type="text" placeholder="@seuperfil (opcional)" maxlength="40"></label>
+    </div>
+    <div class="pane" id="p-estilo">
+      <div class="lab"><b>Posição</b><div class="seg" data-k="mode"><button data-v="free">Livre</button><button data-v="floor">Deitado no chão</button></div></div>
+      <label><b>Letra</b><select id="font"></select></label>
+      <div class="lab"><b>Cor</b><div class="sw" id="sw"></div></div>
+      <div class="lab"><b>Cor da 1ª linha</b><div class="sw" id="sw1"></div></div>
+      <div class="grid2" id="sl-estilo"></div>
+      <div class="lab"><b>Filtro da foto</b><div class="seg" data-k="filter"><button data-v="none">Normal</button><button data-v="pb">P&amp;B</button><button data-v="pbgrao">P&amp;B grão</button><button data-v="escuro">Escuro</button></div></div>
+    </div>
+    <div class="pane" id="p-efeitos">
+      <div class="grid2" id="sl-efeitos"></div>
+      <label class="chk"><input type="checkbox" data-k="spray">Tinta de spray / giz</label>
+      <div class="box" id="sprayBox">
+        <div class="grid2" id="sl-spray"></div>
+        <div class="grid2">
+          <label class="chk"><input type="checkbox" data-k="crown">Coroa</label>
+          <label class="chk"><input type="checkbox" data-k="under">Risco embaixo</label>
+        </div>
+        <button class="btn" id="seed" type="button">🎲 Sortear escorrido</button>
       </div>
     </div>
-    <p class="tip">Arraste as 4 bolinhas amarelas até elas “deitarem” no chão (as de cima mais juntas, as de baixo mais abertas). O ✥ move tudo.</p>
-  </section>
-  <aside>
-    <div class="row">
-      <label class="file pri">📷 Escolher foto<input id="file" type="file" accept="image/*"></label>
+    <div class="pane" id="p-frente">
+      <p class="note">Pinte com o dedo por cima da pessoa ou do carro que deve ficar <b>na frente</b> da frase. A área pintada aparece em vermelho só aqui na edição.</p>
+      <button class="btn" id="brush" type="button">🖌 Ligar pincel</button>
+      <div class="lab"><b>Onde passar por cima, a frase…</b><div class="seg" data-k="occ"><button data-v="erase">Some</button><button data-v="outline">Vira contorno</button></div></div>
+      <div class="grid2" id="sl-frente"></div>
+      <div class="row">
+        <button class="btn" id="eraser" type="button">Borracha: desligada</button>
+        <button class="btn" id="clearMask" type="button">Limpar pintura</button>
+      </div>
     </div>
-    <label><b>Linha 1</b><input id="t1" type="text" value="Um DiA o" maxlength="40"></label>
-    <label><b>Linha 2</b><input id="t2" type="text" value="Jogo ViRA..." maxlength="40"></label>
-    <label><b>Letra</b>
-      <select id="font">
-        <option value="Permanent Marker">Pincel (padrão)</option>
-        <option value="Sedgwick Ave Display">Pichação</option>
-        <option value="Knewave">Grossa de rolo</option>
-        <option value="Rock Salt">Giz rabiscado</option>
-        <option value="Caveat Brush">Pincel fino</option>
-        <option value="Anton">Bloco reta</option>
-      </select>
-    </label>
-    <div>
-      <label><b>Cor da tinta</b></label>
-      <div class="sw" id="sw"></div>
+    <div class="pane" style="display:grid;padding-top:0">
+      <div class="row">
+        <button class="btn" id="guide" type="button">Esconder guias</button>
+        <button class="btn" id="resetPos" type="button">Posição do modelo</button>
+      </div>
     </div>
-    <div class="grid2">
-      <label class="chk"><input id="crown" type="checkbox" checked>Coroa</label>
-      <label class="chk"><input id="under" type="checkbox" checked>Risco embaixo</label>
-    </div>
-    <div class="grid2">
-      <label>Escorrido<input id="drip" type="range" min="0" max="80" value="30"></label>
-      <label>Spray / giz<input id="grain" type="range" min="0" max="100" value="55"></label>
-      <label>Força da tinta<input id="op" type="range" min="30" max="100" value="94"></label>
-      <label>Textura do chão<input id="tex" type="range" min="0" max="80" value="20"></label>
-      <label>Giro 2ª linha<input id="rot" type="range" min="-15" max="15" value="-4"></label>
-      <label>Espaço entre linhas<input id="gap" type="range" min="70" max="130" value="100"></label>
-    </div>
-    <div class="row">
-      <button id="seed" type="button">🎲 Outro escorrido</button>
-      <button id="guide" type="button">Esconder guias</button>
-    </div>
-    <div class="row">
-      <button id="reset" type="button">Ângulo padrão</button>
-    </div>
-    <button id="save" class="pri" type="button">⬇ Salvar foto</button>
-    <p id="msg" role="status"></p>
   </aside>
-</main>
-<div id="modal" role="dialog" aria-label="Foto pronta">
-  <img id="out" alt="Foto pronta com a frase pintada no chão">
-  <p>Segure o dedo na imagem e toque em “Salvar na Fotos”.</p>
-  <button id="close" type="button">Fechar</button>
 </div>
+<div id="modal" role="dialog" aria-label="Foto pronta">
+  <img id="out" alt="Foto pronta com a frase">
+  <p>Segure o dedo na imagem e toque em “Salvar na Fotos”.</p>
+  <button class="btn" id="close" type="button">Fechar</button>
+</div>
+<div id="msg" role="status"></div>
 <script>
 {
 const $ = id => document.getElementById(id);
-const cv = $('cv'), ctx = cv.getContext('2d');
-const stage = $('stage'), ov = $('ov'), poly = $('poly');
-const COLORS = ['#f4f1ea', '#ffd21f', '#ff4f8b', '#5fe3ff', '#ff3b2f', '#7dff6a'];
-let color = COLORS[0];
-let photo = null;               // canvas with the background
-let seed = 7;
-let showGuides = true;
-const TW = 2000, TH = 1000;     // text layer resolution
-let textLayer = null;           // processed paint layer (before perspective)
-let quad;                       // normalized [tl,tr,br,bl]
+const cv = $('cv'), ctx = cv.getContext('2d'), ov = $('ov');
 
-const DEFAULT_QUAD = [[0.22, 0.63], [0.9, 0.6], [0.98, 0.88], [0.02, 0.92]];
-const resetQuad = () => { quad = DEFAULT_QUAD.map(p => p.slice()); };
-resetQuad();
+const FONTS = { 'Anton': 400, 'Bebas Neue': 400, 'Oswald': 600, 'Montserrat': 800, 'Archivo Black': 400, 'Nunito': 800, 'Permanent Marker': 400, 'Sedgwick Ave Display': 400, 'Rock Salt': 400, 'Knewave': 400 };
+const COLORS = ['#ffffff', '#f6f1e7', '#fff7cf', '#d4ff3a', '#ffd21f', '#ff4f8b', '#5fe3ff', '#ff3b2f', '#111111'];
 
-/* ---------- seeded random ---------- */
+const D = { text: '', font: 'Anton', weight: 0, italic: 0, upper: 1, align: 'center', fit: 0, leading: 100, tracking: 0, wrap: 0,
+  color: '#ffffff', color1: '', tilt: 0, spray: 0, grain: 55, drip: 30, crown: 0, under: 0, wave: 0, waveF: 10, waveS: 0, jitter: 0,
+  glow: 0, depth: 0, shadow: 0, opacity: 100, tex: 0, filter: 'none', mode: 'free', cx: .5, cy: .5, size: 75, rot: 0, quad: null,
+  occ: 'erase', brush: 6, signature: '' };
+
+const W8 = (t, a) => [...t].map((c, i) => `<i style="transform:translateY(${(Math.sin(i * .55) * a).toFixed(1)}px)">${c === ' ' ? '&nbsp;' : c}</i>`).join('');
+const TPL = [
+  { id: 'neon', name: 'Neon 3D no chão', text: 'O JOGO\nSEMPRE\nVIRA', font: 'Montserrat', weight: 900, italic: 1, fit: 1, leading: 90, tracking: -2,
+    glow: 55, depth: 45, filter: 'escuro', mode: 'floor', quad: [[.28, .6], [.74, .6], [.88, .93], [.12, .93]],
+    bg: 'linear-gradient(#2a0707,#7a1010 52%,#161616 53%,#0b0b0b)', css: "font:italic 900 23px Montserrat;transform:perspective(150px) rotateX(38deg);text-shadow:0 1px #bbb,0 2px #999,0 3px #777,0 4px #555,0 0 14px #fff" },
+  { id: 'chao', name: 'Pichação no chão', text: 'Um DiA o\nJogo ViRA...', font: 'Permanent Marker', upper: 0, tilt: -4, spray: 1, crown: 1, under: 1, tex: 20, opacity: 94,
+    mode: 'floor', quad: [[.22, .63], [.9, .6], [.98, .88], [.02, .92]],
+    bg: 'radial-gradient(120% 60% at 50% 100%,#4a4744,#1a1a1c 70%)', css: "font:400 21px 'Permanent Marker';color:#eee;transform:perspective(150px) rotateX(40deg);text-shadow:0 0 3px #fff8" },
+  { id: 'onda', name: 'Onda', text: 'A VIDA É SÓ UMA.', font: 'Anton', wave: 30, waveF: 12, cy: .55, size: 86, rot: -3, shadow: 25,
+    bg: 'linear-gradient(#6b6e73,#2c2e31)', css: "font:400 21px Anton", wave: 3 },
+  { id: 'contorno', name: 'Contorno atrás', text: 'SEU ÚNICO\nLIMITE\n\nÉ A SUA MENTE.', font: 'Montserrat', weight: 800, leading: 88, occ: 'outline', cy: .4, size: 92, shadow: 18,
+    bg: 'radial-gradient(30% 40% at 50% 85%,#2b2d31 70%,transparent 72%),linear-gradient(#eef4f8,#a9bccb)', css: "font:800 17px Montserrat;text-shadow:0 1px 6px #0006", lines: ['', '', '', 'color:transparent;-webkit-text-stroke:1px #fff'] },
+  { id: 'fe', name: 'Preto e branco', text: '1% CHANCE\n99% FÉ', font: 'Montserrat', weight: 800, fit: 1, leading: 86, color1: '#111111', filter: 'pb', cy: .3, size: 66,
+    bg: 'linear-gradient(#8d8d8d,#e8e8e8 60%,#bdbdbd)', css: "font:800 20px Montserrat", lines: ['color:#111;font-size:15px', 'font-size:31px'] },
+  { id: 'bandeira', name: 'Bandeira', text: 'SE NINGUÉM\nACREDITA,\nMELHOR AINDA.', font: 'Anton', leading: 92, wave: 45, waveF: 9, waveS: 22, filter: 'pbgrao', shadow: 35, cy: .42, size: 66, rot: -4,
+    bg: 'linear-gradient(#1c1c1c,#8a8a8a 70%,#d6d6d6)', css: "font:400 21px Anton", wave: 4 },
+  { id: 'bloco', name: 'Bloco', text: 'VAI DAR CERTO, EU SOU\nMALUCO', font: 'Bebas Neue', fit: 1, leading: 86, tracking: -1, color: '#f6f1e7', cy: .5, size: 62, signature: '@seuperfil',
+    bg: 'linear-gradient(#2c3a5c,#5c6e93 60%,#3a3030)', css: "font:400 17px 'Bebas Neue';color:#f6f1e7", lines: ['font-size:16px', 'font-size:44px'] },
+  { id: 'estampa', name: 'Estampa', text: 'NEM ESTOU\nNO MEU AUGE\nAINDA, E JÁ\nME ODEIAM', font: 'Oswald', weight: 600, leading: 104, color: '#ecebe6', tex: 30, opacity: 92,
+    mode: 'floor', quad: [[.27, .58], [.73, .58], [.75, .9], [.25, .9]],
+    bg: 'radial-gradient(70% 60% at 50% 55%,#1a1a1a,#0b0b0b 70%,#3a3d44)', css: "font:600 16px Oswald;color:#ecebe6;line-height:1.05" },
+  { id: 'tag', name: 'Tag', text: 'E SE DER\nCERTO?', font: 'Sedgwick Ave Display', jitter: 55, cy: .42, size: 88, rot: -6, shadow: 22,
+    bg: 'linear-gradient(#3b3631,#151515)', css: "font:400 25px 'Sedgwick Ave Display';transform:rotate(-8deg)" },
+  { id: 'reels', name: 'Legenda', text: 'Que o dinheiro, o sucesso e a abundância nos persigam, porque não queremos uma vida comum.', font: 'Nunito', weight: 800, upper: 0, wrap: 22, leading: 112, color: '#fff7cf', shadow: 30, cy: .62, size: 68,
+    bg: 'linear-gradient(#2a2420,#0f0d0c)', css: "font:800 12px Nunito;color:#fff7cf;line-height:1.15", wrapPrev: 1 },
+];
+
+let S = {}, tplId = 'neon', seed = 7;
+let photo, FP = document.createElement('canvas'), M = document.createElement('canvas');
+const P = document.createElement('canvas'), PO = document.createElement('canvas'), TMP = document.createElement('canvas');
+let T = null, O = null, maskHas = false, brushOn = false, eraser = false, showG = true;
+
+/* ---------- helpers ---------- */
 let rs = 1;
 const rnd = () => { rs = (rs * 16807) % 2147483647; return (rs - 1) / 2147483646; };
 const srand = s => { rs = (s % 2147483646) + 1; };
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const rgba = (h, a) => `rgba(${rgb(h).join(',')},${a})`;
+const fontStr = px => `${S.italic ? 'italic ' : ''}${S.weight || FONTS[S.font] || 400} ${px}px "${S.font}", sans-serif`;
+const toast = t => { const m = $('msg'); m.textContent = t; m.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => m.classList.remove('on'), 2200); };
 
-/* ---------- demo background (night asphalt) ---------- */
+/* ---------- photo ---------- */
 function demoPhoto() {
-  const c = document.createElement('canvas'); c.width = 1200; c.height = 1500;
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const g = c.getContext('2d');
-  let gr = g.createLinearGradient(0, 0, 0, 1500);
-  gr.addColorStop(0, '#07080c'); gr.addColorStop(0.42, '#141518'); gr.addColorStop(0.5, '#2a2a2b'); gr.addColorStop(1, '#3a3937');
-  g.fillStyle = gr; g.fillRect(0, 0, 1200, 1500);
-  // building
-  g.fillStyle = '#2b241d'; g.fillRect(260, 0, 560, 720);
-  for (let y = 60; y < 680; y += 150) for (let x = 320; x < 780; x += 220) {
-    g.fillStyle = (x + y) % 3 ? '#0b0b0c' : '#7fb7a8'; g.fillRect(x, y, 120, 90);
-  }
-  // street light glow
-  gr = g.createRadialGradient(140, 300, 4, 140, 300, 420);
-  gr.addColorStop(0, 'rgba(255,220,160,.95)'); gr.addColorStop(0.05, 'rgba(255,200,120,.45)'); gr.addColorStop(1, 'rgba(255,190,110,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 1200, 1500);
-  g.fillStyle = '#1c1c1c'; g.fillRect(132, 300, 10, 520);
-  // ground light pool
-  gr = g.createRadialGradient(500, 1050, 50, 500, 1050, 800);
-  gr.addColorStop(0, 'rgba(255,200,140,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = gr; g.fillRect(0, 700, 1200, 800);
-  // asphalt grain
-  const d = g.getImageData(0, 720, 1200, 780), a = d.data;
-  for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - 0.5) * 46; a[i] += n; a[i + 1] += n; a[i + 2] += n; }
-  g.putImageData(d, 0, 720);
+  let gr = g.createLinearGradient(0, 0, 0, 1350);
+  gr.addColorStop(0, '#120405'); gr.addColorStop(.48, '#5a0d0e'); gr.addColorStop(.5, '#1d1b1b'); gr.addColorStop(1, '#2c2a29');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
+  g.fillStyle = '#0c0c0c'; g.fillRect(0, 0, 1080, 160);
+  g.fillStyle = '#fff'; g.globalAlpha = .9; g.fillRect(380, 150, 330, 8); g.globalAlpha = 1;
+  gr = g.createRadialGradient(540, 170, 10, 540, 400, 700);
+  gr.addColorStop(0, 'rgba(255,240,230,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
+  gr = g.createRadialGradient(540, 1000, 40, 540, 1000, 700);
+  gr.addColorStop(0, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 640, 1080, 710);
+  const d = g.getImageData(0, 0, 1080, 1350), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - .5) * 26; a[i] += n; a[i + 1] += n; a[i + 2] += n; }
+  g.putImageData(d, 0, 0);
   return c;
 }
-
-/* ---------- load photo ---------- */
+function setPhoto(c) {
+  photo = c;
+  for (const k of [cv, FP, M, P, PO, TMP]) { k.width = c.width; k.height = c.height; }
+  maskHas = false;
+  applyFilter();
+}
+function applyFilter() {
+  const W = FP.width, H = FP.height, g = FP.getContext('2d');
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.drawImage(photo, 0, 0);
+  const f = S.filter;
+  if (f === 'none') return;
+  const d = g.getImageData(0, 0, W, H), a = d.data;
+  const con = f === 'pbgrao' ? 1.3 : f === 'pb' ? 1.12 : 1, gr = f === 'pbgrao' ? 46 : 0;
+  for (let i = 0; i < a.length; i += 4) {
+    if (f === 'escuro') { a[i] *= .72; a[i + 1] *= .72; a[i + 2] *= .72; continue; }
+    let v = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2];
+    v = (v - 128) * con + 128 - (gr ? 6 : 0) + (gr ? (Math.random() - .5) * gr : 0);
+    a[i] = a[i + 1] = a[i + 2] = v;
+  }
+  g.putImageData(d, 0, 0);
+  if (f === 'escuro' || f === 'pbgrao') {
+    const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+  }
+}
 $('file').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
-  const url = URL.createObjectURL(f);
-  const im = new Image();
+  const url = URL.createObjectURL(f), im = new Image();
   im.onload = () => {
-    const max = 2400, s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+    const s = Math.min(1, 2200 / Math.max(im.naturalWidth, im.naturalHeight));
     const c = document.createElement('canvas');
     c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    photo = c; URL.revokeObjectURL(url);
-    cv.width = c.width; cv.height = c.height;
-    layout(); draw();
+    URL.revokeObjectURL(url); setPhoto(c); render(); layout();
   };
-  im.onerror = () => { $('msg').textContent = 'Não consegui abrir essa imagem. Tente JPG ou PNG.'; };
-  im.src = url;
+  im.onerror = () => toast('Não consegui abrir essa imagem.');
+  im.src = url; e.target.value = '';
 });
 
-/* ---------- build the paint layer ---------- */
-function brushLine(g, pts, w0, w1) {
-  for (let i = 1; i < pts.length; i++) {
-    const t = i / (pts.length - 1);
-    g.lineWidth = w0 + (w1 - w0) * t;
-    g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke();
-  }
+/* ---------- text layer ---------- */
+function getLines() {
+  let t = S.text || ' ';
+  if (S.upper) t = t.toLocaleUpperCase('pt-BR');
+  const out = [];
+  t.split('\n').forEach(p => {
+    if (!S.wrap) { out.push(p); return; }
+    let cur = '';
+    p.split(/\s+/).filter(Boolean).forEach(w => {
+      if (cur && (cur + ' ' + w).length > S.wrap) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;
+    });
+    out.push(cur);
+  });
+  return out;
+}
+function measure(g, line, px) {
+  g.font = fontStr(px);
+  const chars = [...line], cw = chars.map(c => g.measureText(c).width), tr = S.tracking / 100 * px;
+  return { chars, cw, tr, w: cw.reduce((a, b) => a + b, 0) + tr * Math.max(0, chars.length - 1) };
 }
 function crownPath(g, x, y, s) {
-  // x,y = bottom-left; s = size
-  const p = [[0, 0], [0.04, -0.62], [0.3, -0.28], [0.5, -0.78], [0.7, -0.28], [0.96, -0.62], [1, 0]];
-  g.beginPath();
-  p.forEach(([u, v], i) => i ? g.lineTo(x + u * s, y + v * s) : g.moveTo(x + u * s, y + v * s));
-  g.closePath(); g.stroke();
-  g.beginPath(); g.moveTo(x + 0.02 * s, y + 0.14 * s); g.lineTo(x + 0.98 * s, y + 0.12 * s); g.stroke();
-  [[0.04, -0.62], [0.5, -0.78], [0.96, -0.62]].forEach(([u, v]) => {
-    g.beginPath(); g.arc(x + u * s, y + v * s - s * 0.07, s * 0.055, 0, 7); g.stroke();
-  });
+  const p = [[0, 0], [.04, -.62], [.3, -.28], [.5, -.78], [.7, -.28], [.96, -.62], [1, 0]];
+  g.beginPath(); p.forEach(([u, v], i) => i ? g.lineTo(x + u * s, y + v * s) : g.moveTo(x + u * s, y + v * s)); g.closePath(); g.stroke();
+  g.beginPath(); g.moveTo(x + .02 * s, y + .14 * s); g.lineTo(x + .98 * s, y + .12 * s); g.stroke();
+  [[.04, -.62], [.5, -.78], [.96, -.62]].forEach(([u, v]) => { g.beginPath(); g.arc(x + u * s, y + v * s - s * .07, s * .055, 0, 7); g.stroke(); });
 }
-
 function buildText() {
-  const c = document.createElement('canvas'); c.width = TW; c.height = TH;
-  const g = c.getContext('2d');
-  const font = $('font').value;
-  const l1 = $('t1').value.trim(), l2 = $('t2').value.trim();
-  const crown = $('crown').checked, under = $('under').checked;
-  const rot = +$('rot').value * Math.PI / 180;
-  const gap = +$('gap').value / 100;
-  srand(seed);
-
-  g.fillStyle = g.strokeStyle = '#fff';
-  g.lineCap = g.lineJoin = 'round';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-
-  // fit font size
-  let fs = TH * 0.36;
-  const measure = (t, s) => { g.font = `${s}px "${font}"`; return g.measureText(t).width; };
-  const extra = crown ? 0.9 : 0;
-  for (let k = 0; k < 40; k++) {
-    const w1 = l1 ? measure(l1, fs) + extra * fs : 0, w2 = l2 ? measure(l2, fs) : 0;
-    if (Math.max(w1, w2) <= TW * 0.9) break;
-    fs *= 0.94;
+  const lines = getLines(), mc = document.createElement('canvas').getContext('2d');
+  let S0 = 160, L, W, H, pad, extraR;
+  for (let pass = 0; pass < 3; pass++) {
+    const nat = lines.map(l => measure(mc, l, S0).w), target = Math.max(1, ...nat);
+    L = lines.map((l, i) => {
+      const sc = S.fit && l.trim() ? Math.min(3.4, target / Math.max(1, nat[i])) : 1, fs = S0 * sc;
+      return { ...measure(mc, l, fs), fs, lh: l.trim() ? fs * S.leading / 100 : S0 * S.leading / 100 * .55 };
+    });
+    W = Math.max(S0, ...L.map(l => l.w)); H = L.reduce((a, l) => a + l.lh, 0);
+    pad = S0 * (.45 + (S.spray ? .9 : 0) + S.jitter / 100 * .7);
+    extraR = S.spray && S.crown ? (L[0] ? L[0].fs : S0) * 1.1 : 0;
+    const big = Math.max(W + 2 * pad + extraR, H + 2 * pad);
+    if (big <= 3400) break;
+    S0 *= 3200 / big;
   }
-  g.font = `${fs}px "${font}"`;
-  const lines = [l1, l2].filter(Boolean);
-  const y1 = lines.length === 2 ? TH * 0.5 - fs * 0.52 * gap : TH * 0.45;
-  const y2 = TH * 0.5 + fs * 0.48 * gap;
-
-  // soft overspray halo
-  g.save(); g.shadowColor = 'rgba(255,255,255,.55)'; g.shadowBlur = fs * 0.05;
-  if (l1) {
-    const w = g.measureText(l1).width;
-    const cx = TW / 2 - (crown ? fs * 0.45 : 0);
-    g.fillText(l1, cx, y1);
-    if (crown) { g.lineWidth = fs * 0.075; crownPath(g, cx + w / 2 + fs * 0.12, y1 + fs * 0.32, fs * 0.82); }
-  } else if (crown) { g.lineWidth = fs * 0.075; crownPath(g, TW / 2 - fs * 0.4, y1 + fs * 0.32, fs * 0.82); }
-  if (l2) {
-    g.save(); g.translate(TW / 2 + fs * 0.08, l1 ? y2 : y1); g.rotate(rot);
-    g.fillText(l2, 0, 0); g.restore();
-  }
-  if (under) {
-    const yb = (l2 ? y2 : y1) + fs * 0.62, pts = [];
-    for (let i = 0; i <= 30; i++) {
-      const t = i / 30, x = TW * (0.14 + 0.74 * t);
-      pts.push([x, yb + fs * 0.12 - t * fs * 0.32 - Math.sin(t * Math.PI) * fs * 0.1 + (x - TW / 2) * Math.sin(rot) * 0.6]);
-    }
-    brushLine(g, pts, fs * 0.04, fs * 0.075);
-  }
-  g.restore();
-
-  // ---- drips, grain, speckles via pixels ----
-  const id = g.getImageData(0, 0, TW, TH), a = id.data;
-  const al = (x, y) => a[(y * TW + x) * 4 + 3];
-  const edges = [], solid = [];
-  for (let x = 2; x < TW - 2; x += 3) {
-    for (let y = 2; y < TH - 8; y += 2) {
-      const v = al(x, y);
-      if (v > 200) {
-        if (((x + y) & 7) === 0) solid.push(x, y);
-        if (al(x, y + 5) < 150 && al(x, y + 14) < 90) edges.push(x, y);
+  const cw = Math.ceil(W + 2 * pad + extraR), ch = Math.ceil(H + 2 * pad);
+  const draw = mode => {
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round';
+    srand(seed);
+    if (mode === 'fill' && S.spray) { g.shadowColor = rgba(S.color, .55); g.shadowBlur = S0 * .05; }
+    let y = pad; const info = {};
+    L.forEach((l, i) => {
+      const fs = l.fs; g.font = fontStr(fs);
+      g.fillStyle = g.strokeStyle = i === 0 && S.color1 ? S.color1 : S.color;
+      g.lineWidth = fs * .03;
+      let x = S.align === 'left' ? pad : S.align === 'right' ? pad + W - l.w : pad + (W - l.w) / 2;
+      const x0 = x, base = y + (l.lh - fs) / 2 + fs * .82, j = S.jitter / 100;
+      g.save();
+      if (i === 1 && S.tilt) { const cx = x + l.w / 2, cy = base - fs * .35; g.translate(cx, cy); g.rotate(S.tilt * Math.PI / 180); g.translate(-cx, -cy); }
+      l.chars.forEach((chr, k) => {
+        const w = l.cw[k];
+        g.save(); g.translate(x + w / 2, base);
+        if (j) { g.rotate((rnd() - .5) * j * .6); g.translate(0, (rnd() - .5) * j * fs * .35); const s = 1 + (rnd() - .5) * j * .8; g.scale(s, s); }
+        if (mode === 'stroke') g.strokeText(chr, -w / 2, 0); else g.fillText(chr, -w / 2, 0);
+        g.restore();
+        x += w + l.tr;
+      });
+      g.restore();
+      if (l.chars.length) { if (!info.first) info.first = { right: x - l.tr, base, fs }; info.last = { left: x0, right: x - l.tr, base, fs }; }
+      y += l.lh;
+    });
+    if (mode === 'fill' && S.spray && info.first) {
+      g.strokeStyle = S.color;
+      if (S.crown) { const f = info.first; g.lineWidth = f.fs * .075; crownPath(g, f.right + f.fs * .15, f.base, f.fs * .82); }
+      if (S.under) {
+        const l = info.last, pts = [];
+        for (let i = 0; i <= 30; i++) { const t = i / 30; pts.push([l.left - l.fs * .1 + (l.right - l.left + l.fs * .3) * t, l.base + l.fs * .32 - t * l.fs * .32 - Math.sin(t * Math.PI) * l.fs * .1]); }
+        for (let i = 1; i < pts.length; i++) { g.lineWidth = l.fs * (.04 + .035 * i / 30); g.beginPath(); g.moveTo(...pts[i - 1]); g.lineTo(...pts[i]); g.stroke(); }
       }
     }
+    return c;
+  };
+  T = wave(draw('fill'), S0);
+  if (S.spray) sprayFx(T, S0);
+  O = S.occ === 'outline' ? wave(draw('stroke'), S0) : null;
+}
+function wave(src, S0) {
+  const A = S.wave / 100 * S0 * .9, st = S.waveS / 100;
+  if (!A && !st) return src;
+  const w = src.width, h = src.height, f = S.waveF / 10;
+  const c = document.createElement('canvas'); c.width = w; c.height = Math.ceil(h * (1 + st) + 2 * A);
+  const g = c.getContext('2d'), cy = c.height / 2;
+  for (let x = 0; x < w; x += 2) {
+    const ph = 2 * Math.PI * f * x / w + .8, dy = A * Math.sin(ph), hh = h * (1 + st * Math.cos(ph + 1.2));
+    g.drawImage(src, x, 0, 2, h, x, cy - hh / 2 + dy, 2.6, hh);
   }
-  const dripN = +$('drip').value;
-  g.strokeStyle = g.fillStyle = '#fff';
+  return c;
+}
+function sprayFx(c, fs) {
+  const g = c.getContext('2d'), TW = c.width, TH = c.height;
+  const id = g.getImageData(0, 0, TW, TH), a = id.data, al = (x, y) => a[(y * TW + x) * 4 + 3];
+  const edges = [], solid = [];
+  for (let x = 2; x < TW - 2; x += 3) for (let y = 2; y < TH - 16; y += 2) {
+    if (al(x, y) > 200) {
+      if (((x + y) & 7) === 0) solid.push(x, y);
+      if (al(x, y + 5) < 150 && al(x, y + 14) < 90) edges.push(x, y);
+    }
+  }
+  srand(seed * 3);
+  g.strokeStyle = g.fillStyle = S.color; g.lineCap = 'round';
   const used = [];
-  for (let i = 0; i < dripN && edges.length; i++) {
-    const k = Math.floor(rnd() * edges.length / 2) * 2;
-    const x = edges[k], y = edges[k + 1];
+  for (let i = 0; i < S.drip && edges.length; i++) {
+    const k = Math.floor(rnd() * edges.length / 2) * 2, x = edges[k], y = edges[k + 1];
     if (used.some(u => Math.abs(u - x) < 14)) continue;
     used.push(x);
-    const w = fs * (0.012 + rnd() * 0.02);
-    const L = fs * (0.08 + rnd() ** 2 * 0.7);
-    g.lineWidth = w;
-    g.beginPath(); g.moveTo(x, y - 2);
-    g.lineTo(x + (rnd() - 0.5) * w, y + L); g.stroke();
-    g.beginPath(); g.arc(x, y + L, w * 0.75, 0, 7); g.fill();
+    const w = fs * (.012 + rnd() * .02), L = fs * (.08 + rnd() ** 2 * .7);
+    g.lineWidth = w; g.beginPath(); g.moveTo(x, y - 2); g.lineTo(x + (rnd() - .5) * w, y + L); g.stroke();
+    g.beginPath(); g.arc(x, y + L, w * .75, 0, 7); g.fill();
   }
-
-  const id2 = g.getImageData(0, 0, TW, TH), b = id2.data;
-  const grain = +$('grain').value / 100;
+  const d2 = g.getImageData(0, 0, TW, TH), b = d2.data, gr = S.grain / 100;
   for (let i = 3; i < b.length; i += 4) {
     if (!b[i]) continue;
-    const r = Math.random();
-    let m = 1 - grain * r * r * 1.25;
-    if (Math.random() < grain * 0.08) m *= 0.25;
-    b[i] = Math.max(0, b[i] * m);
+    const r = Math.random(); let m = 1 - gr * r * r * 1.25;
+    if (Math.random() < gr * .08) m *= .25;
+    b[i] *= m;
   }
-  g.putImageData(id2, 0, 0);
-
-  // overspray speckles near paint
-  const nSp = Math.round(grain * 9000);
-  for (let i = 0; i < nSp && solid.length; i++) {
+  g.putImageData(d2, 0, 0);
+  for (let i = 0, n = Math.round(gr * 9000); i < n && solid.length; i++) {
     const k = Math.floor(Math.random() * solid.length / 2) * 2;
-    const d = fs * 0.06 * (Math.random() + Math.random() + Math.random() - 1.5) * 2;
-    const ang = Math.random() * 6.283;
-    g.globalAlpha = 0.25 + Math.random() * 0.5;
-    const s = 1 + Math.random() * 2.2;
-    g.fillRect(solid[k] + Math.cos(ang) * d, solid[k + 1] + Math.sin(ang) * d, s, s);
+    const dd = fs * .12 * (Math.random() + Math.random() + Math.random() - 1.5), an = Math.random() * 6.283, s = 1 + Math.random() * 2.2;
+    g.globalAlpha = .25 + Math.random() * .5;
+    g.fillRect(solid[k] + Math.cos(an) * dd, solid[k + 1] + Math.sin(an) * dd, s, s);
   }
   g.globalAlpha = 1;
-
-  // tint to chosen color
-  g.globalCompositeOperation = 'source-in';
-  g.fillStyle = color; g.fillRect(0, 0, TW, TH);
-  textLayer = c;
 }
 
-/* ---------- perspective warp ---------- */
-function sq2quad(p) {
-  const [p0, p1, p2, p3] = p;
+/* ---------- placement & warp ---------- */
+function corners(W, H) {
+  if (S.mode === 'floor') return S.quad.map(([x, y]) => [x * W, y * H]);
+  const w = S.size / 100 * W, h = w * T.height / T.width, a = S.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([x, y]) => [S.cx * W + x * c - y * s, S.cy * H + x * s + y * c]);
+}
+function sq2quad([p0, p1, p2, p3]) {
   const sx = p0[0] - p1[0] + p2[0] - p3[0], sy = p0[1] - p1[1] + p2[1] - p3[1];
-  let a, b, c, d, e, f, g = 0, h = 0;
-  if (Math.abs(sx) < 1e-9 && Math.abs(sy) < 1e-9) {
-    a = p1[0] - p0[0]; b = p3[0] - p0[0]; d = p1[1] - p0[1]; e = p3[1] - p0[1];
-  } else {
-    const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1];
-    const den = dx1 * dy2 - dx2 * dy1;
+  let a, b, d, e, g = 0, h = 0;
+  if (Math.abs(sx) < 1e-9 && Math.abs(sy) < 1e-9) { a = p1[0] - p0[0]; b = p3[0] - p0[0]; d = p1[1] - p0[1]; e = p3[1] - p0[1]; }
+  else {
+    const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1], den = dx1 * dy2 - dx2 * dy1;
     g = (sx * dy2 - dx2 * sy) / den; h = (dx1 * sy - sx * dy1) / den;
-    a = p1[0] - p0[0] + g * p1[0]; b = p3[0] - p0[0] + h * p3[0];
-    d = p1[1] - p0[1] + g * p1[1]; e = p3[1] - p0[1] + h * p3[1];
+    a = p1[0] - p0[0] + g * p1[0]; b = p3[0] - p0[0] + h * p3[0]; d = p1[1] - p0[1] + g * p1[1]; e = p3[1] - p0[1] + h * p3[1];
   }
-  c = p0[0]; f = p0[1];
+  const c = p0[0], f = p0[1];
   return (u, v) => { const w = g * u + h * v + 1; return [(a * u + b * v + c) / w, (d * u + e * v + f) / w]; };
 }
 function tri(g, img, s0, s1, s2, d0, d1, d2) {
   const cx = (d0[0] + d1[0] + d2[0]) / 3, cy = (d0[1] + d1[1] + d2[1]) / 3;
-  const grow = p => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * 0.8, p[1] + dy / l * 0.8]; };
-  const e0 = grow(d0), e1 = grow(d1), e2 = grow(d2);
-  const sa = s1[0] - s0[0], sb = s2[0] - s0[0], sc = s1[1] - s0[1], sd = s2[1] - s0[1];
-  const det = sa * sd - sb * sc; if (!det) return;
+  const gr = p => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * .8, p[1] + dy / l * .8]; };
+  const sa = s1[0] - s0[0], sb = s2[0] - s0[0], sc = s1[1] - s0[1], sd = s2[1] - s0[1], det = sa * sd - sb * sc; if (!det) return;
   const ia = sd / det, ib = -sb / det, ic = -sc / det, id = sa / det;
   const da = d1[0] - d0[0], db = d2[0] - d0[0], dc = d1[1] - d0[1], dd = d2[1] - d0[1];
   const m00 = da * ia + db * ic, m01 = da * ib + db * id, m10 = dc * ia + dd * ic, m11 = dc * ib + dd * id;
-  const tx = d0[0] - m00 * s0[0] - m01 * s0[1], ty = d0[1] - m10 * s0[0] - m11 * s0[1];
-  g.save();
-  g.beginPath(); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.closePath(); g.clip();
-  g.setTransform(m00, m10, m01, m11, tx, ty);
-  g.drawImage(img, 0, 0);
-  g.restore();
+  const e0 = gr(d0), e1 = gr(d1), e2 = gr(d2);
+  g.save(); g.beginPath(); g.moveTo(...e0); g.lineTo(...e1); g.lineTo(...e2); g.closePath(); g.clip();
+  g.setTransform(m00, m10, m01, m11, d0[0] - m00 * s0[0] - m01 * s0[1], d0[1] - m10 * s0[0] - m11 * s0[1]);
+  g.drawImage(img, 0, 0); g.restore();
 }
-let paint = document.createElement('canvas');
-function warp(W, H, nx, ny) {
-  paint.width = W; paint.height = H;
-  const g = paint.getContext('2d');
-  const P = quad.map(([x, y]) => [x * W, y * H]);
-  const map = sq2quad(P);
-  const pts = [];
-  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) pts.push(map(i / nx, j / ny));
-  const S = (i, j) => [i / nx * TW, j / ny * TH], D = (i, j) => pts[j * (nx + 1) + i];
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    tri(g, textLayer, S(i, j), S(i + 1, j), S(i + 1, j + 1), D(i, j), D(i + 1, j), D(i + 1, j + 1));
-    tri(g, textLayer, S(i, j), S(i + 1, j + 1), S(i, j + 1), D(i, j), D(i + 1, j + 1), D(i, j + 1));
-  }
-  // ground texture shows through the paint
-  const tex = +$('tex').value / 100;
-  if (tex) {
-    g.globalCompositeOperation = 'source-atop';
-    g.globalAlpha = tex;
-    g.drawImage(photo, 0, 0, W, H);
-    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+function place(dst, src, fast) {
+  const W = dst.width, H = dst.height, g = dst.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, W, H);
+  if (S.mode === 'floor') {
+    const map = sq2quad(corners(W, H)), nx = fast ? 14 : 26, ny = fast ? 8 : 14, pts = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) pts.push(map(i / nx, j / ny));
+    const Sx = (i, j) => [i / nx * src.width, j / ny * src.height], Dx = (i, j) => pts[j * (nx + 1) + i];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      tri(g, src, Sx(i, j), Sx(i + 1, j), Sx(i + 1, j + 1), Dx(i, j), Dx(i + 1, j), Dx(i + 1, j + 1));
+      tri(g, src, Sx(i, j), Sx(i + 1, j + 1), Sx(i, j + 1), Dx(i, j), Dx(i + 1, j + 1), Dx(i, j + 1));
+    }
+  } else {
+    const w = S.size / 100 * W, h = w * src.height / src.width;
+    g.translate(S.cx * W, S.cy * H); g.rotate(S.rot * Math.PI / 180); g.drawImage(src, -w / 2, -h / 2, w, h);
+    g.setTransform(1, 0, 0, 1, 0, 0);
   }
 }
 
-/* ---------- draw ---------- */
-let pending = false;
-function draw(fast) {
-  if (!textLayer) return;
-  const W = cv.width, H = cv.height;
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.drawImage(photo, 0, 0, W, H);
-  warp(W, H, fast ? 14 : 26, fast ? 8 : 14);
-  ctx.globalAlpha = +$('op').value / 100;
-  ctx.drawImage(paint, 0, 0);
-  ctx.globalAlpha = 1;
-  layout();
+/* ---------- render ---------- */
+let dragging = null, pend = false;
+function render(preview = true) {
+  if (!T || !photo) return;
+  const W = cv.width, H = cv.height, fast = !!dragging;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(FP, 0, 0);
+  place(P, T, fast);
+  const pg = P.getContext('2d');
+  if (S.tex) { pg.globalCompositeOperation = 'source-atop'; pg.globalAlpha = S.tex / 100; pg.drawImage(FP, 0, 0); pg.globalAlpha = 1; }
+  let outl = false;
+  if (maskHas) {
+    if (S.occ === 'outline' && O) {
+      place(PO, O, fast); const og = PO.getContext('2d');
+      og.globalCompositeOperation = 'destination-in'; og.drawImage(M, 0, 0); og.globalCompositeOperation = 'source-over'; outl = true;
+    }
+    pg.globalCompositeOperation = 'destination-out'; pg.drawImage(M, 0, 0);
+  }
+  pg.globalCompositeOperation = 'source-over';
+  if (S.depth) {
+    const tg = TMP.getContext('2d'); tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, W, H); tg.drawImage(P, 0, 0);
+    const [r, g2, b] = rgb(S.color); tg.globalCompositeOperation = 'source-atop';
+    const dk = Math.min(r, g2, b) > 200 ? [120, 120, 120] : [r * .4, g2 * .4, b * .4];
+    tg.fillStyle = `rgb(${dk.join(',')})`; tg.fillRect(0, 0, W, H);
+    const n = S.depth / 100 * H * .03, steps = Math.min(24, Math.ceil(n));
+    for (let k = steps; k >= 1; k--) ctx.drawImage(TMP, 0, n * k / steps);
+  }
+  if (S.shadow) {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = S.shadow / 100 * W * .03; ctx.shadowOffsetY = S.shadow / 100 * W * .006;
+    ctx.drawImage(P, 0, 0); ctx.restore();
+  }
+  if (S.glow) {
+    ctx.save(); ctx.shadowColor = rgba(S.color, .95); ctx.shadowBlur = S.glow / 100 * W * .045; ctx.globalAlpha = .85;
+    ctx.drawImage(P, 0, 0); ctx.shadowBlur *= .4; ctx.drawImage(P, 0, 0); ctx.restore();
+  }
+  ctx.globalAlpha = S.opacity / 100; ctx.drawImage(P, 0, 0); ctx.globalAlpha = 1;
+  if (outl) ctx.drawImage(PO, 0, 0);
+  if (S.signature.trim()) {
+    const fs = W * .024; ctx.font = `700 ${fs}px Montserrat, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = fs * .4;
+    const t = S.signature.trim().toUpperCase().split('').join(String.fromCharCode(8202));
+    ctx.fillText(t, W / 2, H * .94); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+  }
+  if (preview && brushOn && maskHas) {
+    const tg = TMP.getContext('2d'); tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, W, H); tg.drawImage(M, 0, 0);
+    tg.globalCompositeOperation = 'source-in'; tg.fillStyle = 'rgba(255,40,60,.45)'; tg.fillRect(0, 0, W, H); ctx.drawImage(TMP, 0, 0);
+  }
 }
-const schedule = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; draw(dragging); }); };
-const rebuild = () => { buildText(); draw(); };
+const schedule = () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; render(); }); };
+const rebuild = () => { if (!photo) return; buildText(); render(); layout(); };
+const withFont = fn => document.fonts.load(fontStr(80)).then(fn, fn);
 
 /* ---------- handles ---------- */
-const hs = quad.map((_, i) => { const h = document.createElement('div'); h.className = 'h'; h.dataset.i = i; h.setAttribute('aria-label', 'canto ' + (i + 1)); ov.appendChild(h); return h; });
-const mv = document.createElement('div'); mv.className = 'h mv'; mv.dataset.i = 'm'; mv.setAttribute('aria-label', 'mover'); ov.appendChild(mv);
+const hs = [0, 1, 2, 3].map(i => { const h = document.createElement('div'); h.className = 'h c'; h.dataset.i = i; ov.appendChild(h); return h; });
+const mv = document.createElement('div'); mv.className = 'h mv'; mv.dataset.i = 'm'; mv.textContent = '✥'; mv.title = 'Mover'; ov.appendChild(mv);
+const sc = document.createElement('div'); sc.className = 'h sc'; sc.dataset.i = 's'; sc.textContent = '⟲'; sc.title = 'Tamanho e giro'; ov.appendChild(sc);
 function layout() {
-  const r = cv.getBoundingClientRect(), W = r.width, H = r.height;
-  quad.forEach(([x, y], i) => { hs[i].style.left = x * W + 'px'; hs[i].style.top = y * H + 'px'; });
-  const cx = quad.reduce((s, p) => s + p[0], 0) / 4, cy = quad.reduce((s, p) => s + p[1], 0) / 4;
-  mv.style.left = cx * W + 'px'; mv.style.top = cy * H + 'px';
+  if (!T) return;
+  const r = cv.getBoundingClientRect(), W = r.width, H = r.height, k = W / cv.width;
+  const q = corners(cv.width, cv.height).map(([x, y]) => [x * k, y * k]);
+  const floor = S.mode === 'floor';
+  hs.forEach((h, i) => { h.classList.toggle('off', !floor); h.style.left = q[i][0] + 'px'; h.style.top = q[i][1] + 'px'; });
+  sc.classList.toggle('off', floor); sc.style.left = q[2][0] + 'px'; sc.style.top = q[2][1] + 'px';
+  mv.style.left = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4 + 'px'; mv.style.top = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4 + 'px';
   $('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
-  poly.setAttribute('points', quad.map(([x, y]) => `${x * W},${y * H}`).join(' '));
+  $('poly').setAttribute('points', q.map(p => p.join(',')).join(' '));
+  $('hint').textContent = brushOn ? 'Pincel ligado: pinte por cima do que fica na frente da frase.'
+    : floor ? 'Arraste as 4 bolinhas até a frase “deitar” no chão. O ✥ move tudo.' : 'Arraste o ✥ para mover. O ⟲ muda tamanho e giro.';
 }
-let dragging = null;
+new ResizeObserver(layout).observe(cv);
+const toPx = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width, (e.clientY - r.top) / r.height * cv.height]; };
+let last = null;
+function paintAt(e) {
+  const p = toPx(e), g = M.getContext('2d');
+  g.globalCompositeOperation = eraser ? 'destination-out' : 'source-over';
+  g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = S.brush / 100 * cv.width;
+  g.beginPath(); g.moveTo(...(last || p)); g.lineTo(...p); g.stroke();
+  last = p; maskHas = true; schedule();
+}
 ov.addEventListener('pointerdown', e => {
+  if (brushOn) { e.preventDefault(); ov.setPointerCapture(e.pointerId); last = null; dragging = { brush: 1 }; paintAt(e); return; }
   const t = e.target.closest('.h'); if (!t) return;
   e.preventDefault(); t.setPointerCapture(e.pointerId);
   dragging = { i: t.dataset.i, x: e.clientX, y: e.clientY };
+  if (t.dataset.i === 's') {
+    const r = cv.getBoundingClientRect(), c = [r.left + S.cx * r.width, r.top + S.cy * r.height];
+    Object.assign(dragging, { c, l0: Math.hypot(e.clientX - c[0], e.clientY - c[1]) || 1, a0: Math.atan2(e.clientY - c[1], e.clientX - c[0]), s0: S.size, r0: S.rot });
+  }
 });
 ov.addEventListener('pointermove', e => {
   if (!dragging) return;
-  const r = cv.getBoundingClientRect();
-  const dx = (e.clientX - dragging.x) / r.width, dy = (e.clientY - dragging.y) / r.height;
+  if (dragging.brush) { paintAt(e); return; }
+  const r = cv.getBoundingClientRect(), dx = (e.clientX - dragging.x) / r.width, dy = (e.clientY - dragging.y) / r.height;
   dragging.x = e.clientX; dragging.y = e.clientY;
-  const cl = v => Math.max(-0.3, Math.min(1.3, v));
-  const pts = dragging.i === 'm' ? quad : [quad[+dragging.i]];
-  pts.forEach(p => { p[0] = cl(p[0] + dx); p[1] = cl(p[1] + dy); });
+  const cl = v => Math.max(-.3, Math.min(1.3, v)), i = dragging.i;
+  if (i === 's') {
+    const d = dragging, l = Math.hypot(e.clientX - d.c[0], e.clientY - d.c[1]), a = Math.atan2(e.clientY - d.c[1], e.clientX - d.c[0]);
+    S.size = Math.max(10, Math.min(200, Math.round(d.s0 * l / d.l0)));
+    S.rot = Math.round((d.r0 + (a - d.a0) * 180 / Math.PI + 540) % 360 - 180);
+    syncSliders();
+  } else if (i === 'm') {
+    if (S.mode === 'floor') S.quad.forEach(p => { p[0] = cl(p[0] + dx); p[1] = cl(p[1] + dy); });
+    else { S.cx = cl(S.cx + dx); S.cy = cl(S.cy + dy); }
+  } else { const p = S.quad[+i]; p[0] = cl(p[0] + dx); p[1] = cl(p[1] + dy); }
   layout(); schedule();
 });
-const end = () => { if (dragging) { dragging = null; draw(); } };
+const end = () => { if (dragging) { dragging = null; last = null; render(); } };
 ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', end);
-new ResizeObserver(layout).observe(cv);
 
 /* ---------- controls ---------- */
-$('sw').innerHTML = COLORS.map(c => `<button type="button" style="background:${c}" aria-label="cor ${c}" aria-pressed="${c === color}" data-c="${c}"></button>`).join('');
-$('sw').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  color = b.dataset.c;
-  $('sw').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  rebuild();
+const SL = [
+  ['estilo', 'size', 'Tamanho', 10, 200], ['estilo', 'rot', 'Girar', -180, 180], ['estilo', 'leading', 'Entre linhas', 60, 160, 1],
+  ['estilo', 'tracking', 'Entre letras', -10, 40, 1], ['estilo', 'opacity', 'Força da cor', 20, 100], ['estilo', 'tilt', 'Giro 2ª linha', -20, 20, 1],
+  ['efeitos', 'glow', 'Brilho neon', 0, 100], ['efeitos', 'depth', 'Efeito 3D', 0, 100], ['efeitos', 'shadow', 'Sombra', 0, 100],
+  ['efeitos', 'tex', 'Textura do fundo', 0, 80], ['efeitos', 'wave', 'Onda', 0, 100, 1], ['efeitos', 'waveF', 'Nº de ondas', 3, 30, 1],
+  ['efeitos', 'waveS', 'Esticar onda', 0, 60, 1], ['efeitos', 'jitter', 'Bagunçar letras', 0, 100, 1],
+  ['spray', 'grain', 'Spray / giz', 0, 100, 1], ['spray', 'drip', 'Escorrido', 0, 80, 1], ['frente', 'brush', 'Tamanho do pincel', 1, 20],
+];
+SL.forEach(([tab, k, name, min, max]) => {
+  $('sl-' + tab).insertAdjacentHTML('beforeend', `<label class="sl"><span>${name}<output id="o-${k}"></output></span><input type="range" id="r-${k}" min="${min}" max="${max}" step="1"></label>`);
 });
-let tmr;
-['t1', 't2'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(rebuild, 180); }));
-['drip', 'grain', 'rot', 'gap'].forEach(id => $(id).addEventListener('change', rebuild));
-['font', 'crown', 'under'].forEach(id => $(id).addEventListener('change', () => document.fonts.load(`80px "${$('font').value}"`).then(rebuild, rebuild)));
-['op', 'tex'].forEach(id => $(id).addEventListener('input', schedule));
-$('seed').onclick = () => { seed = Math.floor(Math.random() * 1e6) + 1; rebuild(); };
-$('reset').onclick = () => { resetQuad(); draw(); };
-$('guide').onclick = () => {
-  showGuides = !showGuides; stage.classList.toggle('hidden', !showGuides);
-  $('guide').textContent = showGuides ? 'Esconder guias' : 'Mostrar guias';
+SL.forEach(([, k, , , , rb]) => {
+  const el = $('r-' + k);
+  el.addEventListener('input', () => {
+    S[k] = +el.value; $('o-' + k).textContent = el.value;
+    if (rb) { clearTimeout(el.t); el.t = setTimeout(rebuild, 120); } else { schedule(); layout(); }
+  });
+});
+const syncSliders = () => SL.forEach(([, k]) => { $('r-' + k).value = S[k]; $('o-' + k).textContent = S[k]; });
+
+document.querySelectorAll('input[data-k]').forEach(el => el.addEventListener('change', () => {
+  S[el.dataset.k] = el.checked ? 1 : 0; $('sprayBox').hidden = !S.spray; rebuild();
+}));
+document.querySelectorAll('.seg').forEach(sg => sg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = sg.dataset.k, v = b.dataset.v;
+  if (k === 'mode' && v === 'floor' && S.mode !== 'floor') {
+    const q = corners(cv.width, cv.height).map(([x, y]) => [x / cv.width, y / cv.height]);
+    const mx = (q[0][0] + q[1][0]) / 2; q[0][0] += (mx - q[0][0]) * .35; q[1][0] += (mx - q[1][0]) * .35;
+    S.quad = q;
+  }
+  S[k] = v; syncSegs();
+  if (k === 'filter') { applyFilter(); render(); } else if (k === 'occ') rebuild(); else { render(); layout(); }
+}));
+const syncSegs = () => document.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S[sg.dataset.k] === b.dataset.v)));
+
+$('font').innerHTML = Object.keys(FONTS).map(f => `<option>${f}</option>`).join('');
+$('font').addEventListener('change', () => { S.font = $('font').value; S.weight = 0; if (S.font !== 'Montserrat') S.italic = 0; withFont(rebuild); });
+
+function swatches(id, key, withSame) {
+  const el = $(id);
+  const draw = () => {
+    el.innerHTML = (withSame ? `<button type="button" data-c="" aria-label="igual às outras linhas">=</button>` : '') +
+      COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="cor ${c}"></button>`).join('') +
+      `<input type="color" aria-label="outra cor" value="${S[key] || '#ffffff'}">`;
+    mark();
+  };
+  const mark = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === (S[key] || '')));
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.c; mark(); rebuild(); });
+  el.addEventListener('input', e => { if (e.target.type === 'color') { S[key] = e.target.value; mark(); clearTimeout(el.t); el.t = setTimeout(rebuild, 120); } });
+  return draw;
+}
+const sw0 = swatches('sw', 'color', false), sw1 = swatches('sw1', 'color1', true);
+
+let tt;
+$('text').addEventListener('input', () => { S.text = $('text').value; clearTimeout(tt); tt = setTimeout(rebuild, 200); });
+$('signature').addEventListener('input', () => { S.signature = $('signature').value; schedule(); });
+
+function syncAll() {
+  $('text').value = S.text; $('signature').value = S.signature; $('font').value = S.font;
+  document.querySelectorAll('input[data-k]').forEach(el => { el.checked = !!S[el.dataset.k]; });
+  $('sprayBox').hidden = !S.spray;
+  syncSliders(); syncSegs(); sw0(); sw1();
+}
+
+/* ---------- templates ---------- */
+$('tiles').innerHTML = TPL.map(t => {
+  const ls = t.text.split('\n');
+  let body;
+  if (t.wrapPrev) body = `<div style="white-space:normal;max-width:90%">${t.text}</div>`;
+  else body = ls.map((l, i) => `<div style="${(t.lines && t.lines[i]) || ''}">${t.wave ? W8(l, t.wave) : (l || '&nbsp;')}</div>`).join('');
+  return `<button type="button" class="tile" data-id="${t.id}"><div class="prev" style="background:${t.bg}"><div style="${t.css}">${body}</div></div><b>${t.name}</b></button>`;
+}).join('');
+$('tiles').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) useTpl(b.dataset.id); });
+function useTpl(id, keepPos) {
+  tplId = id;
+  const t = TPL.find(x => x.id === id);
+  const keep = { brush: S.brush || D.brush };
+  S = { ...D, ...t, ...keep, quad: t.quad ? t.quad.map(p => p.slice()) : null };
+  if (S.mode === 'floor' && !S.quad) S.quad = [[.25, .6], [.75, .6], [.85, .9], [.15, .9]];
+  document.querySelectorAll('.tile').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  syncAll(); applyFilter(); withFont(rebuild);
+}
+$('resetPos').onclick = () => {
+  const t = TPL.find(x => x.id === tplId);
+  Object.assign(S, { mode: t.mode || 'free', cx: t.cx ?? D.cx, cy: t.cy ?? D.cy, size: t.size ?? D.size, rot: t.rot ?? 0, quad: t.quad ? t.quad.map(p => p.slice()) : S.quad });
+  syncAll(); render(); layout();
 };
+
+/* ---------- tabs & tools ---------- */
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('tabs').querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.pane[id]').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t));
+  if (b.dataset.t !== 'frente' && brushOn) setBrush(false);
+});
+function setBrush(on) {
+  brushOn = on; ov.classList.toggle('brush', on);
+  $('brush').textContent = on ? '✋ Desligar pincel' : '🖌 Ligar pincel';
+  $('brush').classList.toggle('pri', on); render(); layout();
+}
+$('brush').onclick = () => setBrush(!brushOn);
+$('eraser').onclick = () => { eraser = !eraser; $('eraser').textContent = 'Borracha: ' + (eraser ? 'ligada' : 'desligada'); $('eraser').classList.toggle('pri', eraser); };
+$('clearMask').onclick = () => { M.getContext('2d').clearRect(0, 0, M.width, M.height); maskHas = false; render(); };
+$('seed').onclick = () => { seed = Math.floor(Math.random() * 1e6) + 1; rebuild(); };
+$('guide').onclick = () => { showG = !showG; $('wrap').classList.toggle('hide-g', !showG); $('guide').textContent = showG ? 'Esconder guias' : 'Mostrar guias'; };
 
 /* ---------- save ---------- */
 let dl = null;
 if (window.claude && claude.use) claude.use('downloads').then(d => { dl = d; }, () => {});
 $('save').onclick = () => {
-  draw();
+  render(false);
   cv.toBlob(async blob => {
+    render();
     if (!blob) return;
-    const name = 'pintura-no-chao.jpg';
     if (dl) {
-      try { await dl.save({ filename: name, data: blob }); $('msg').textContent = 'Foto salva!'; return; }
-      catch (err) { if (err && err.code === 'declined') { $('msg').textContent = 'Download cancelado.'; return; } }
+      try { await dl.save({ filename: 'frase.jpg', data: blob }); toast('Foto salva!'); return; }
+      catch (err) { if (err && err.code === 'declined') { toast('Download cancelado.'); return; } }
     }
-    $('out').src = URL.createObjectURL(blob);
-    $('modal').classList.add('on');
-  }, 'image/jpeg', 0.93);
+    $('out').src = URL.createObjectURL(blob); $('modal').classList.add('on');
+  }, 'image/jpeg', .93);
 };
 $('close').onclick = () => $('modal').classList.remove('on');
 
 /* ---------- start ---------- */
-photo = demoPhoto();
-cv.width = photo.width; cv.height = photo.height;
-const fontsReady = Promise.all([...$('font').options].map(o => document.fonts.load(`80px "${o.value}"`))).catch(() => {});
-Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(rebuild);
+S = { ...D };
+setPhoto(demoPhoto());
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]).then(() => useTpl('neon'));
 }
 </script>
 </body>
