@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pintura no chão</title>
+<meta name="claude:search" content="Editor de fotos que pinta uma frase no chão da sua foto, como pichação de spray ou giz no asfalto, com escorridos, coroa e risco embaixo. Você envia a foto, escreve o texto, arrasta os quatro cantos para acertar a perspectiva do chão e baixa a imagem pronta. Parece um app de efeito de texto em perspectiva para fotos de carro e rolê à noite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Sedgwick+Ave+Display&family=Rock+Salt&family=Knewave&family=Caveat+Brush&family=Anton&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0f10;--panel:#17191b;--line:#2a2d31;--ink:#f2f2ef;--mute:#9ea3a8;--acc:#ffd21f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 16px 6px;max-width:1240px;margin:auto}
+h1{font:400 34px/1.05 "Permanent Marker",cursive;margin:0}
+header p{margin:0;color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;margin:auto;padding:8px 16px 40px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}aside{position:sticky;top:12px}}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{display:block;width:100%;height:auto}
+#ov{position:absolute;inset:0;pointer-events:none}
+#ov svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.h{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,210,31,.25);border:2px solid var(--acc);pointer-events:auto;touch-action:none;cursor:grab}
+.h::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--acc)}
+.h.mv{width:40px;height:40px;margin:-20px 0 0 -20px;background:rgba(0,0,0,.45)}
+.h.mv::after{inset:0;background:none;border-radius:0;font:700 18px/36px system-ui;content:"✥";color:var(--acc);text-align:center}
+.hidden .h,.hidden svg{display:none}
+.tip{color:var(--mute);font-size:13px;margin:8px 2px 0}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+label b{color:var(--ink);font-weight:600}
+input[type=text],select{font:16px system-ui;color:var(--ink);background:#0b0c0d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 0}
+button,.file{font:600 15px system-ui;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#23262a;color:var(--ink);padding:10px 14px;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#111;border-color:var(--acc)}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.sw{display:flex;gap:8px}
+.sw button{flex:none;width:44px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:9}
+#modal.on{display:flex}
+#modal img{max-width:100%;max-height:75vh;border-radius:10px}
+#modal p{margin:0;color:var(--ink);text-align:center}
+#msg{min-height:1.2em;font-size:13px;color:var(--acc);margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pintura no chão</h1>
+  <p>Sua frase pichada no asfalto da foto, com perspectiva, spray e escorrido.</p>
+</header>
+<main>
+  <section>
+    <div class="stage" id="stage">
+      <canvas id="cv" width="1200" height="1500"></canvas>
+      <div id="ov">
+        <svg id="svg"><polygon id="poly" fill="none" stroke="#ffd21f" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/></svg>
+      </div>
+    </div>
+    <p class="tip">Arraste as 4 bolinhas amarelas até elas “deitarem” no chão (as de cima mais juntas, as de baixo mais abertas). O ✥ move tudo.</p>
+  </section>
+  <aside>
+    <div class="row">
+      <label class="file pri">📷 Escolher foto<input id="file" type="file" accept="image/*"></label>
+    </div>
+    <label><b>Linha 1</b><input id="t1" type="text" value="Um DiA o" maxlength="40"></label>
+    <label><b>Linha 2</b><input id="t2" type="text" value="Jogo ViRA..." maxlength="40"></label>
+    <label><b>Letra</b>
+      <select id="font">
+        <option value="Permanent Marker">Pincel (padrão)</option>
+        <option value="Sedgwick Ave Display">Pichação</option>
+        <option value="Knewave">Grossa de rolo</option>
+        <option value="Rock Salt">Giz rabiscado</option>
+        <option value="Caveat Brush">Pincel fino</option>
+        <option value="Anton">Bloco reta</option>
+      </select>
+    </label>
+    <div>
+      <label><b>Cor da tinta</b></label>
+      <div class="sw" id="sw"></div>
+    </div>
+    <div class="grid2">
+      <label class="chk"><input id="crown" type="checkbox" checked>Coroa</label>
+      <label class="chk"><input id="under" type="checkbox" checked>Risco embaixo</label>
+    </div>
+    <div class="grid2">
+      <label>Escorrido<input id="drip" type="range" min="0" max="80" value="30"></label>
+      <label>Spray / giz<input id="grain" type="range" min="0" max="100" value="55"></label>
+      <label>Força da tinta<input id="op" type="range" min="30" max="100" value="94"></label>
+      <label>Textura do chão<input id="tex" type="range" min="0" max="80" value="20"></label>
+      <label>Giro 2ª linha<input id="rot" type="range" min="-15" max="15" value="-4"></label>
+      <label>Espaço entre linhas<input id="gap" type="range" min="70" max="130" value="100"></label>
+    </div>
+    <div class="row">
+      <button id="seed" type="button">🎲 Outro escorrido</button>
+      <button id="guide" type="button">Esconder guias</button>
+    </div>
+    <div class="row">
+      <button id="reset" type="button">Ângulo padrão</button>
+    </div>
+    <button id="save" class="pri" type="button">⬇ Salvar foto</button>
+    <p id="msg" role="status"></p>
+  </aside>
+</main>
+<div id="modal" role="dialog" aria-label="Foto pronta">
+  <img id="out" alt="Foto pronta com a frase pintada no chão">
+  <p>Segure o dedo na imagem e toque em “Salvar na Fotos”.</p>
+  <button id="close" type="button">Fechar</button>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const stage = $('stage'), ov = $('ov'), poly = $('poly');
+const COLORS = ['#f4f1ea', '#ffd21f', '#ff4f8b', '#5fe3ff', '#ff3b2f', '#7dff6a'];
+let color = COLORS[0];
+let photo = null;               // canvas with the background
+let seed = 7;
+let showGuides = true;
+const TW = 2000, TH = 1000;     // text layer resolution
+let textLayer = null;           // processed paint layer (before perspective)
+let quad;                       // normalized [tl,tr,br,bl]
+
+const DEFAULT_QUAD = [[0.22, 0.63], [0.9, 0.6], [0.98, 0.88], [0.02, 0.92]];
+const resetQuad = () => { quad = DEFAULT_QUAD.map(p => p.slice()); };
+resetQuad();
+
+/* ---------- seeded random ---------- */
+let rs = 1;
+const rnd = () => { rs = (rs * 16807) % 2147483647; return (rs - 1) / 2147483646; };
+const srand = s => { rs = (s % 2147483646) + 1; };
+
+/* ---------- demo background (night asphalt) ---------- */
+function demoPhoto() {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 1500;
+  const g = c.getContext('2d');
+  let gr = g.createLinearGradient(0, 0, 0, 1500);
+  gr.addColorStop(0, '#07080c'); gr.addColorStop(0.42, '#141518'); gr.addColorStop(0.5, '#2a2a2b'); gr.addColorStop(1, '#3a3937');
+  g.fillStyle = gr; g.fillRect(0, 0, 1200, 1500);
+  // building
+  g.fillStyle = '#2b241d'; g.fillRect(260, 0, 560, 720);
+  for (let y = 60; y < 680; y += 150) for (let x = 320; x < 780; x += 220) {
+    g.fillStyle = (x + y) % 3 ? '#0b0b0c' : '#7fb7a8'; g.fillRect(x, y, 120, 90);
+  }
+  // street light glow
+  gr = g.createRadialGradient(140, 300, 4, 140, 300, 420);
+  gr.addColorStop(0, 'rgba(255,220,160,.95)'); gr.addColorStop(0.05, 'rgba(255,200,120,.45)'); gr.addColorStop(1, 'rgba(255,190,110,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 1200, 1500);
+  g.fillStyle = '#1c1c1c'; g.fillRect(132, 300, 10, 520);
+  // ground light pool
+  gr = g.createRadialGradient(500, 1050, 50, 500, 1050, 800);
+  gr.addColorStop(0, 'rgba(255,200,140,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 700, 1200, 800);
+  // asphalt grain
+  const d = g.getImageData(0, 720, 1200, 780), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const n = (Math.random() - 0.5) * 46; a[i] += n; a[i + 1] += n; a[i + 2] += n; }
+  g.putImageData(d, 0, 720);
+  return c;
+}
+
+/* ---------- load photo ---------- */
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  const im = new Image();
+  im.onload = () => {
+    const max = 2400, s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    photo = c; URL.revokeObjectURL(url);
+    cv.width = c.width; cv.height = c.height;
+    layout(); draw();
+  };
+  im.onerror = () => { $('msg').textContent = 'Não consegui abrir essa imagem. Tente JPG ou PNG.'; };
+  im.src = url;
+});
+
+/* ---------- build the paint layer ---------- */
+function brushLine(g, pts, w0, w1) {
+  for (let i = 1; i < pts.length; i++) {
+    const t = i / (pts.length - 1);
+    g.lineWidth = w0 + (w1 - w0) * t;
+    g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke();
+  }
+}
+function crownPath(g, x, y, s) {
+  // x,y = bottom-left; s = size
+  const p = [[0, 0], [0.04, -0.62], [0.3, -0.28], [0.5, -0.78], [0.7, -0.28], [0.96, -0.62], [1, 0]];
+  g.beginPath();
+  p.forEach(([u, v], i) => i ? g.lineTo(x + u * s, y + v * s) : g.moveTo(x + u * s, y + v * s));
+  g.closePath(); g.stroke();
+  g.beginPath(); g.moveTo(x + 0.02 * s, y + 0.14 * s); g.lineTo(x + 0.98 * s, y + 0.12 * s); g.stroke();
+  [[0.04, -0.62], [0.5, -0.78], [0.96, -0.62]].forEach(([u, v]) => {
+    g.beginPath(); g.arc(x + u * s, y + v * s - s * 0.07, s * 0.055, 0, 7); g.stroke();
+  });
+}
+
+function buildText() {
+  const c = document.createElement('canvas'); c.width = TW; c.height = TH;
+  const g = c.getContext('2d');
+  const font = $('font').value;
+  const l1 = $('t1').value.trim(), l2 = $('t2').value.trim();
+  const crown = $('crown').checked, under = $('under').checked;
+  const rot = +$('rot').value * Math.PI / 180;
+  const gap = +$('gap').value / 100;
+  srand(seed);
+
+  g.fillStyle = g.strokeStyle = '#fff';
+  g.lineCap = g.lineJoin = 'round';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+
+  // fit font size
+  let fs = TH * 0.36;
+  const measure = (t, s) => { g.font = `${s}px "${font}"`; return g.measureText(t).width; };
+  const extra = crown ? 0.9 : 0;
+  for (let k = 0; k < 40; k++) {
+    const w1 = l1 ? measure(l1, fs) + extra * fs : 0, w2 = l2 ? measure(l2, fs) : 0;
+    if (Math.max(w1, w2) <= TW * 0.9) break;
+    fs *= 0.94;
+  }
+  g.font = `${fs}px "${font}"`;
+  const lines = [l1, l2].filter(Boolean);
+  const y1 = lines.length === 2 ? TH * 0.5 - fs * 0.52 * gap : TH * 0.45;
+  const y2 = TH * 0.5 + fs * 0.48 * gap;
+
+  // soft overspray halo
+  g.save(); g.shadowColor = 'rgba(255,255,255,.55)'; g.shadowBlur = fs * 0.05;
+  if (l1) {
+    const w = g.measureText(l1).width;
+    const cx = TW / 2 - (crown ? fs * 0.45 : 0);
+    g.fillText(l1, cx, y1);
+    if (crown) { g.lineWidth = fs * 0.075; crownPath(g, cx + w / 2 + fs * 0.12, y1 + fs * 0.32, fs * 0.82); }
+  } else if (crown) { g.lineWidth = fs * 0.075; crownPath(g, TW / 2 - fs * 0.4, y1 + fs * 0.32, fs * 0.82); }
+  if (l2) {
+    g.save(); g.translate(TW / 2 + fs * 0.08, l1 ? y2 : y1); g.rotate(rot);
+    g.fillText(l2, 0, 0); g.restore();
+  }
+  if (under) {
+    const yb = (l2 ? y2 : y1) + fs * 0.62, pts = [];
+    for (let i = 0; i <= 30; i++) {
+      const t = i / 30, x = TW * (0.14 + 0.74 * t);
+      pts.push([x, yb + fs * 0.12 - t * fs * 0.32 - Math.sin(t * Math.PI) * fs * 0.1 + (x - TW / 2) * Math.sin(rot) * 0.6]);
+    }
+    brushLine(g, pts, fs * 0.04, fs * 0.075);
+  }
+  g.restore();
+
+  // ---- drips, grain, speckles via pixels ----
+  const id = g.getImageData(0, 0, TW, TH), a = id.data;
+  const al = (x, y) => a[(y * TW + x) * 4 + 3];
+  const edges = [], solid = [];
+  for (let x = 2; x < TW - 2; x += 3) {
+    for (let y = 2; y < TH - 8; y += 2) {
+      const v = al(x, y);
+      if (v > 200) {
+        if (((x + y) & 7) === 0) solid.push(x, y);
+        if (al(x, y + 5) < 150 && al(x, y + 14) < 90) edges.push(x, y);
+      }
+    }
+  }
+  const dripN = +$('drip').value;
+  g.strokeStyle = g.fillStyle = '#fff';
+  const used = [];
+  for (let i = 0; i < dripN && edges.length; i++) {
+    const k = Math.floor(rnd() * edges.length / 2) * 2;
+    const x = edges[k], y = edges[k + 1];
+    if (used.some(u => Math.abs(u - x) < 14)) continue;
+    used.push(x);
+    const w = fs * (0.012 + rnd() * 0.02);
+    const L = fs * (0.08 + rnd() ** 2 * 0.7);
+    g.lineWidth = w;
+    g.beginPath(); g.moveTo(x, y - 2);
+    g.lineTo(x + (rnd() - 0.5) * w, y + L); g.stroke();
+    g.beginPath(); g.arc(x, y + L, w * 0.75, 0, 7); g.fill();
+  }
+
+  const id2 = g.getImageData(0, 0, TW, TH), b = id2.data;
+  const grain = +$('grain').value / 100;
+  for (let i = 3; i < b.length; i += 4) {
+    if (!b[i]) continue;
+    const r = Math.random();
+    let m = 1 - grain * r * r * 1.25;
+    if (Math.random() < grain * 0.08) m *= 0.25;
+    b[i] = Math.max(0, b[i] * m);
+  }
+  g.putImageData(id2, 0, 0);
+
+  // overspray speckles near paint
+  const nSp = Math.round(grain * 9000);
+  for (let i = 0; i < nSp && solid.length; i++) {
+    const k = Math.floor(Math.random() * solid.length / 2) * 2;
+    const d = fs * 0.06 * (Math.random() + Math.random() + Math.random() - 1.5) * 2;
+    const ang = Math.random() * 6.283;
+    g.globalAlpha = 0.25 + Math.random() * 0.5;
+    const s = 1 + Math.random() * 2.2;
+    g.fillRect(solid[k] + Math.cos(ang) * d, solid[k + 1] + Math.sin(ang) * d, s, s);
+  }
+  g.globalAlpha = 1;
+
+  // tint to chosen color
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color; g.fillRect(0, 0, TW, TH);
+  textLayer = c;
+}
+
+/* ---------- perspective warp ---------- */
+function sq2quad(p) {
+  const [p0, p1, p2, p3] = p;
+  const sx = p0[0] - p1[0] + p2[0] - p3[0], sy = p0[1] - p1[1] + p2[1] - p3[1];
+  let a, b, c, d, e, f, g = 0, h = 0;
+  if (Math.abs(sx) < 1e-9 && Math.abs(sy) < 1e-9) {
+    a = p1[0] - p0[0]; b = p3[0] - p0[0]; d = p1[1] - p0[1]; e = p3[1] - p0[1];
+  } else {
+    const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1];
+    const den = dx1 * dy2 - dx2 * dy1;
+    g = (sx * dy2 - dx2 * sy) / den; h = (dx1 * sy - sx * dy1) / den;
+    a = p1[0] - p0[0] + g * p1[0]; b = p3[0] - p0[0] + h * p3[0];
+    d = p1[1] - p0[1] + g * p1[1]; e = p3[1] - p0[1] + h * p3[1];
+  }
+  c = p0[0]; f = p0[1];
+  return (u, v) => { const w = g * u + h * v + 1; return [(a * u + b * v + c) / w, (d * u + e * v + f) / w]; };
+}
+function tri(g, img, s0, s1, s2, d0, d1, d2) {
+  const cx = (d0[0] + d1[0] + d2[0]) / 3, cy = (d0[1] + d1[1] + d2[1]) / 3;
+  const grow = p => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * 0.8, p[1] + dy / l * 0.8]; };
+  const e0 = grow(d0), e1 = grow(d1), e2 = grow(d2);
+  const sa = s1[0] - s0[0], sb = s2[0] - s0[0], sc = s1[1] - s0[1], sd = s2[1] - s0[1];
+  const det = sa * sd - sb * sc; if (!det) return;
+  const ia = sd / det, ib = -sb / det, ic = -sc / det, id = sa / det;
+  const da = d1[0] - d0[0], db = d2[0] - d0[0], dc = d1[1] - d0[1], dd = d2[1] - d0[1];
+  const m00 = da * ia + db * ic, m01 = da * ib + db * id, m10 = dc * ia + dd * ic, m11 = dc * ib + dd * id;
+  const tx = d0[0] - m00 * s0[0] - m01 * s0[1], ty = d0[1] - m10 * s0[0] - m11 * s0[1];
+  g.save();
+  g.beginPath(); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.closePath(); g.clip();
+  g.setTransform(m00, m10, m01, m11, tx, ty);
+  g.drawImage(img, 0, 0);
+  g.restore();
+}
+let paint = document.createElement('canvas');
+function warp(W, H, nx, ny) {
+  paint.width = W; paint.height = H;
+  const g = paint.getContext('2d');
+  const P = quad.map(([x, y]) => [x * W, y * H]);
+  const map = sq2quad(P);
+  const pts = [];
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) pts.push(map(i / nx, j / ny));
+  const S = (i, j) => [i / nx * TW, j / ny * TH], D = (i, j) => pts[j * (nx + 1) + i];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    tri(g, textLayer, S(i, j), S(i + 1, j), S(i + 1, j + 1), D(i, j), D(i + 1, j), D(i + 1, j + 1));
+    tri(g, textLayer, S(i, j), S(i + 1, j + 1), S(i, j + 1), D(i, j), D(i + 1, j + 1), D(i, j + 1));
+  }
+  // ground texture shows through the paint
+  const tex = +$('tex').value / 100;
+  if (tex) {
+    g.globalCompositeOperation = 'source-atop';
+    g.globalAlpha = tex;
+    g.drawImage(photo, 0, 0, W, H);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+}
+
+/* ---------- draw ---------- */
+let pending = false;
+function draw(fast) {
+  if (!textLayer) return;
+  const W = cv.width, H = cv.height;
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(photo, 0, 0, W, H);
+  warp(W, H, fast ? 14 : 26, fast ? 8 : 14);
+  ctx.globalAlpha = +$('op').value / 100;
+  ctx.drawImage(paint, 0, 0);
+  ctx.globalAlpha = 1;
+  layout();
+}
+const schedule = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; draw(dragging); }); };
+const rebuild = () => { buildText(); draw(); };
+
+/* ---------- handles ---------- */
+const hs = quad.map((_, i) => { const h = document.createElement('div'); h.className = 'h'; h.dataset.i = i; h.setAttribute('aria-label', 'canto ' + (i + 1)); ov.appendChild(h); return h; });
+const mv = document.createElement('div'); mv.className = 'h mv'; mv.dataset.i = 'm'; mv.setAttribute('aria-label', 'mover'); ov.appendChild(mv);
+function layout() {
+  const r = cv.getBoundingClientRect(), W = r.width, H = r.height;
+  quad.forEach(([x, y], i) => { hs[i].style.left = x * W + 'px'; hs[i].style.top = y * H + 'px'; });
+  const cx = quad.reduce((s, p) => s + p[0], 0) / 4, cy = quad.reduce((s, p) => s + p[1], 0) / 4;
+  mv.style.left = cx * W + 'px'; mv.style.top = cy * H + 'px';
+  $('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  poly.setAttribute('points', quad.map(([x, y]) => `${x * W},${y * H}`).join(' '));
+}
+let dragging = null;
+ov.addEventListener('pointerdown', e => {
+  const t = e.target.closest('.h'); if (!t) return;
+  e.preventDefault(); t.setPointerCapture(e.pointerId);
+  dragging = { i: t.dataset.i, x: e.clientX, y: e.clientY };
+});
+ov.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const r = cv.getBoundingClientRect();
+  const dx = (e.clientX - dragging.x) / r.width, dy = (e.clientY - dragging.y) / r.height;
+  dragging.x = e.clientX; dragging.y = e.clientY;
+  const cl = v => Math.max(-0.3, Math.min(1.3, v));
+  const pts = dragging.i === 'm' ? quad : [quad[+dragging.i]];
+  pts.forEach(p => { p[0] = cl(p[0] + dx); p[1] = cl(p[1] + dy); });
+  layout(); schedule();
+});
+const end = () => { if (dragging) { dragging = null; draw(); } };
+ov.addEventListener('pointerup', end); ov.addEventListener('pointercancel', end);
+new ResizeObserver(layout).observe(cv);
+
+/* ---------- controls ---------- */
+$('sw').innerHTML = COLORS.map(c => `<button type="button" style="background:${c}" aria-label="cor ${c}" aria-pressed="${c === color}" data-c="${c}"></button>`).join('');
+$('sw').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  color = b.dataset.c;
+  $('sw').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  rebuild();
+});
+let tmr;
+['t1', 't2'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(rebuild, 180); }));
+['drip', 'grain', 'rot', 'gap'].forEach(id => $(id).addEventListener('change', rebuild));
+['font', 'crown', 'under'].forEach(id => $(id).addEventListener('change', () => document.fonts.load(`80px "${$('font').value}"`).then(rebuild, rebuild)));
+['op', 'tex'].forEach(id => $(id).addEventListener('input', schedule));
+$('seed').onclick = () => { seed = Math.floor(Math.random() * 1e6) + 1; rebuild(); };
+$('reset').onclick = () => { resetQuad(); draw(); };
+$('guide').onclick = () => {
+  showGuides = !showGuides; stage.classList.toggle('hidden', !showGuides);
+  $('guide').textContent = showGuides ? 'Esconder guias' : 'Mostrar guias';
+};
+
+/* ---------- save ---------- */
+let dl = null;
+if (window.claude && claude.use) claude.use('downloads').then(d => { dl = d; }, () => {});
+$('save').onclick = () => {
+  draw();
+  cv.toBlob(async blob => {
+    if (!blob) return;
+    const name = 'pintura-no-chao.jpg';
+    if (dl) {
+      try { await dl.save({ filename: name, data: blob }); $('msg').textContent = 'Foto salva!'; return; }
+      catch (err) { if (err && err.code === 'declined') { $('msg').textContent = 'Download cancelado.'; return; } }
+    }
+    $('out').src = URL.createObjectURL(blob);
+    $('modal').classList.add('on');
+  }, 'image/jpeg', 0.93);
+};
+$('close').onclick = () => $('modal').classList.remove('on');
+
+/* ---------- start ---------- */
+photo = demoPhoto();
+cv.width = photo.width; cv.height = photo.height;
+const fontsReady = Promise.all([...$('font').options].map(o => document.fonts.load(`80px "${o.value}"`))).catch(() => {});
+Promise.race([fontsReady, new Promise(r => setTimeout(r, 2500))]).then(rebuild);
+}
+</script>
+</body>
+</html>
